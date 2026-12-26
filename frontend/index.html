@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一叶知肺 · 智慧医疗平台</title>
+<link rel="stylesheet" href="assets/style.css?v=3">
+<script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><i>+</i>一叶知肺</div>
+  <div class="nav">
+    <div class="on" onclick="go('home',this)">📊 工作台</div>
+    <div onclick="go('diag',this)">🔍 智能诊断</div>
+    <div onclick="go('batch',this)">⚡ 批量诊断</div>
+    <div onclick="go('chat',this)">💬 健康问答</div>
+    <div onclick="go('rec',this)">📋 诊断记录</div>
+    <div onclick="go('progress',this)">📉 病情进展</div>
+    <div onclick="go('chart',this)">📈 数据看板</div>
+    <div onclick="go('pat',this)">👤 患者档案</div>
+    <div onclick="go('about',this)">ℹ️ 关于系统</div>
+  </div>
+  <div class="hright"><span class="dot"></span> 服务运行中</div>
+</header>
+
+<main>
+  <!-- ===== 工作台 ===== -->
+  <div id="home" class="page on">
+    <div class="page-head"><h2>工作台</h2><p>系统运行概览</p></div>
+    <div class="grid6">
+      <div class="kpi c1"><div class="n" id="k1" data-v="0">0</div><div class="l">AI 诊断</div><div class="ic2">🔍</div></div>
+      <div class="kpi c2"><div class="n" id="k2" data-v="0">0</div><div class="l">检出肺炎</div><div class="ic2">⚠️</div></div>
+      <div class="kpi c3"><div class="n" id="k3" data-v="0">0</div><div class="l">健康问答</div><div class="ic2">💬</div></div>
+      <div class="kpi c4"><div class="n" id="k5" data-v="0">0</div><div class="l">快速诊断</div><div class="ic2">⚡</div></div>
+      <div class="kpi c5"><div class="n" id="k6" data-v="0">0</div><div class="l">患者档案</div><div class="ic2">👤</div></div>
+      <div class="kpi c6"><div class="n" id="k4" data-v="0">0%</div><div class="l">肺炎检出率</div><div class="ic2">📈</div></div>
+    </div>
+    <div class="row">
+      <div class="col card" style="flex:1.1">
+        <div class="card-title"><span class="ic">📊</span>肺炎 / 正常 比例</div>
+        <div id="pie" class="chart"></div>
+      </div>
+      <div class="col card">
+        <div class="card-title"><span class="ic">🕐</span>最近诊断</div>
+        <div id="recent"><div class="empty"><div class="e-ic">📭</div><div class="e-tx">暂无诊断记录</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 智能诊断 ===== -->
+  <div id="diag" class="page">
+    <div class="page-head"><h2>智能诊断</h2><p>ConvNeXt-V2 纯卷积识别 + 大模型多智能体报告</p></div>
+    <div class="row">
+      <div class="col card">
+        <div class="card-title"><span class="ic">📤</span>上传胸部 X 光片</div>
+        <div id="drop" onclick="document.getElementById('file').click()">
+          <div id="ph">
+            <div style="font-size:34px;margin-bottom:10px;opacity:.5">🩻</div>
+            <div style="font-size:14px;font-weight:600;color:#64748b">点击或拖拽上传 X 光图片</div>
+            <div style="font-size:12px;margin-top:5px">支持 jpg / png 格式</div>
+          </div>
+          <img id="prev">
+          <img id="heat" alt="AI 关注区域热力图">
+        </div>
+        <input type="file" id="file" accept="image/*" style="display:none" onchange="pick(event)">
+        <div class="field" style="margin-top:14px">
+          <label>关联患者（选填，用于病情进展对比）</label>
+          <select id="diagpat"><option value="">不关联</option></select>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:16px;align-items:center;flex-wrap:wrap">
+          <button class="btn" id="btn" onclick="diag()">开始 AI 诊断</button>
+          <button class="btn btn2" id="samplebtn" onclick="loadSample(event,'pneumonia')">🩻 肺炎示例</button>
+          <button class="btn btn2" id="samplenormal" onclick="loadSample(event,'normal')">🩻 正常示例</button>
+          <button class="btn btn-blue" id="dlbtn" onclick="downloadReport()" style="display:none">📥 下载报告</button>
+          <button class="btn btn2" id="heatbtn" onclick="toggleHeat()" style="display:none">🔥 隐藏热力图</button>
+        </div>
+        <div id="heatbar">
+          <span>AI 关注度</span>
+          <span class="lg"></span>
+          <span>低 → 高</span>
+          <span class="op">热力图透明度<input type="range" id="heatop" min="10" max="95" value="55" oninput="setHeatOp(this.value)"></span>
+        </div>
+      </div>
+      <div class="col card">
+        <div class="card-title"><span class="ic">🧠</span>AI 多智能体分析报告</div>
+        <div id="report">
+          <div class="empty">
+            <div class="e-ic">🧠</div>
+            <div class="e-tx">上传 X 光片后点击「开始 AI 诊断」<br><span style="font-size:12px">解读 Agent · 导诊 Agent · 风险提示 Agent</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 批量诊断 ===== -->
+  <div id="batch" class="page">
+    <div class="page-head"><h2>批量诊断</h2><p>一次处理多张 X 光片，快速筛查</p></div>
+    <div class="row">
+      <div class="col card">
+        <div class="card-title"><span class="ic">⚡</span>批量快速诊断</div>
+        <p style="font-size:13px;color:#64748b;margin-bottom:15px;line-height:1.8">一次上传多张 X 光片，逐张快速识别（不生成大模型报告，速度更快，适合批量筛查）</p>
+        <input type="file" id="bfiles" accept="image/*" multiple style="margin-bottom:15px">
+        <button class="btn" onclick="batchRun()" id="bbtn">开始批量诊断</button>
+      </div>
+      <div class="col card">
+        <div class="card-title"><span class="ic">📋</span>批量结果</div>
+        <div id="blist"><div class="empty"><div class="e-ic">📤</div><div class="e-tx">上传图片后开始</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 健康问答 ===== -->
+  <div id="chat" class="page">
+    <div class="page-head"><h2>健康问答</h2><p>RAG 检索增强 · 医学知识库</p></div>
+    <div class="card">
+      <div class="chatbox" id="chatbox">
+        <div class="chat-row a">
+          <div class="avatar ai">🩺</div>
+          <div class="msg">你好，我是 AI 健康助手，基于医学知识库为你解答。可以问我肺炎的症状、预防、就医等问题。</div>
+        </div>
+      </div>
+      <div class="examples">
+        <span onclick="quick(this)">肺炎有什么症状？</span>
+        <span onclick="quick(this)">肺炎怎么预防？</span>
+        <span onclick="quick(this)">儿童肺炎要注意什么？</span>
+        <span onclick="quick(this)">老年人肺炎有什么特点？</span>
+      </div>
+      <input id="q" placeholder="输入你的健康问题，按回车发送…" onkeydown="if(event.key==='Enter')ask()">
+    </div>
+  </div>
+
+  <!-- ===== 诊断记录 ===== -->
+  <div id="rec" class="page">
+    <div class="page-head"><h2>诊断记录</h2><p>真实数据库存储 · 点击查看详情</p></div>
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:180px">时间</th><th style="width:110px">类型</th><th>内容</th></tr></thead>
+        <tbody id="tb"><tr><td colspan="3"><div class="empty"><div class="e-ic">📋</div><div class="e-tx">加载中…</div></div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ===== 病情进展 ===== -->
+  <div id="progress" class="page">
+    <div class="page-head"><h2>病情进展</h2><p>历史检测报告纵向对比 · 肺炎概率趋势</p></div>
+    <div class="row">
+      <div class="col card" style="flex:.85">
+        <div class="card-title"><span class="ic">👤</span>有检查记录的患者</div>
+        <div id="plist2"><div class="empty"><div class="e-ic">👥</div><div class="e-tx">暂无检查记录</div></div></div>
+      </div>
+      <div class="col card" style="flex:1.5">
+        <div class="card-title"><span class="ic">📉</span>肺炎概率变化趋势</div>
+        <div id="trend" style="height:300px"></div>
+        <div id="trendsum"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="card-title"><span class="ic">🗂️</span>历次检查明细</div>
+      <div id="exams"><div class="empty"><div class="e-ic">🗂️</div><div class="e-tx">请选择一位患者</div></div></div>
+    </div>
+  </div>
+
+  <!-- ===== 数据看板 ===== -->
+  <div id="chart" class="page">
+    <div class="page-head"><h2>数据看板</h2><p>系统数据统计分析</p></div>
+    <div class="row" style="margin-bottom:20px">
+      <div class="col card"><div class="card-title"><span class="ic">📊</span>诊断类型分布</div><div id="pie2" class="chart"></div></div>
+      <div class="col card"><div class="card-title"><span class="ic">📈</span>累计统计</div><div id="bar" class="chart"></div></div>
+    </div>
+  </div>
+
+  <!-- ===== 患者档案 ===== -->
+  <div id="pat" class="page">
+    <div class="page-head"><h2>患者档案</h2><p>患者信息管理</p></div>
+    <div class="row">
+      <div class="col card" style="flex:.9">
+        <div class="card-title"><span class="ic">➕</span>新增患者</div>
+        <div class="field"><label>姓名</label><input id="pname" placeholder="请输入患者姓名"></div>
+        <div class="field"><label>年龄</label><input id="page" placeholder="请输入年龄"></div>
+        <div class="field"><label>性别</label><select id="pgender"><option>男</option><option>女</option></select></div>
+        <div class="field"><label>备注</label><input id="pnote" placeholder="症状 / 病史（选填）"></div>
+        <button class="btn" onclick="addPat()" style="margin-top:6px">保存档案</button>
+      </div>
+      <div class="col card" style="flex:1.1">
+        <div class="card-title"><span class="ic">👤</span>患者列表</div>
+        <div id="plist"><div class="empty"><div class="e-ic">👥</div><div class="e-tx">暂无患者档案</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 关于系统 ===== -->
+  <div id="about" class="page">
+    <div class="page-head"><h2>关于系统</h2><p>技术架构与说明</p></div>
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-size:17px;font-weight:800;margin-bottom:8px">一叶知肺 · 肺炎 X 光智能诊疗平台</div>
+      <div style="font-size:13.5px;color:#475569;line-height:2">端 · 云 · 智 三层架构 ｜ ConvNeXt-V2 纯卷积深度学习 + DeepSeek 大模型 + RAG 知识库</div>
+    </div>
+    <div class="about-grid">
+      <div class="about-item"><div class="ai-ic">🖥️</div><div class="ai-t">端（感知与交互）</div><div class="ai-d">自定义 Web 前端，9 模块布局，支持华为鸿蒙 ArkWeb 容器承载</div></div>
+      <div class="about-item"><div class="ai-ic">☁️</div><div class="ai-t">云（业务中枢）</div><div class="ai-d">FastAPI 后端服务 + SQLite 真实数据库，诊断记录、检查历史、患者档案、问答历史全部入库</div></div>
+      <div class="about-item"><div class="ai-ic">🧠</div><div class="ai-t">智（AI 大脑）</div><div class="ai-d">ConvNeXt-V2 Tiny 纯卷积（27.9M 参数 · ImageNet 预训练 + 端到端微调）<br><b style="color:#0f766e">验证集 F1 97.37% · 准确率 95.77% · 特异度 95.70%</b><br>DeepSeek 多智能体 + RAG 检索增强</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="ic">🧩</span>功能模块</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:13px;color:#475569">
+        <div>📊 工作台</div><div>🔍 智能诊断</div><div>⚡ 批量诊断</div>
+        <div>💬 健康问答</div><div>📋 诊断记录</div><div>📉 病情进展</div>
+        <div>📈 数据看板</div><div>👤 患者档案</div><div>ℹ️ 关于系统</div>
+      </div>
+      <div style="margin-top:18px;font-size:12px;color:#94a3b8;border-top:1px solid #e2e8f0;padding-top:14px">本系统仅供学习研究使用，不能替代专业医生诊断。</div>
+    </div>
+  </div>
+</main>
+
+<!-- 弹窗 -->
+<div id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="m-box">
+    <div class="m-head"><h2 id="mTitle">记录详情</h2><span style="margin-left:auto;cursor:pointer;font-size:22px;color:#94a3b8" onclick="closeModal()">×</span></div>
+    <div class="m-body" id="mBody"></div>
+    <div class="m-foot"><button class="btn btn2" onclick="closeModal()">关闭</button><button class="btn" onclick="downloadModal()">📥 下载导出</button></div>
+  </div>
+</div>
+<script src="assets/app.js?v=6"></script>
+</body>
+</html>

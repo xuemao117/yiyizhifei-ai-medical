@@ -1,0 +1,10 @@
+fastapi>=0.110
+uvicorn[standard]>=0.27
+python-multipart>=0.0.9
+numpy>=1.24
+pillow>=10.0
+torch>=2.0
+torchvision>=0.15
+timm>=0.9
+paddlepaddle>=2.5
+openai>=1.0

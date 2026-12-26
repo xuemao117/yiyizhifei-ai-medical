@@ -1,0 +1,42 @@
+# 依赖与缓存
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+node_modules/
+
+# 密钥与本地配置
+.env
+.env.local
+local.properties
+*.key
+
+# 数据库（含真实记录，不入库）
+*.db
+*.sqlite
+*.sqlite3
+records.db
+
+# 模型权重（体积过大，用训练脚本产出）
+*.pth
+*.pdparams
+*.onnx
+*.pt
+*.h5
+*.ckpt
+
+# 鸿蒙构建产物与本地环境
+harmony/oh_modules/
+harmony/.hvigor/
+harmony/.idea/
+harmony/**/build/
+*.hap
+oh-package-lock.json5
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
+dist/
+build/
